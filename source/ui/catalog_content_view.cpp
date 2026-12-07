@@ -43,7 +43,7 @@ CatalogContentView::CatalogContentView(iptv::StoredAuth auth, iptv::ContentTab t
     // os filmes do provedor — porte de `ContentGrid.tsx`/`CatalogContext.tsx`.
     if (!isM3u && tab == iptv::ContentTab::Vod) {
         brls::Button* surpriseButton = (brls::Button*)brls::Button::create();
-        surpriseButton->setText("Surpreenda-me");
+        surpriseButton->setText("Surprise me");
         surpriseButton->registerClickAction([this](brls::View*) {
             pickSurpriseVod();
             return true;
@@ -100,7 +100,7 @@ CatalogContentView::CatalogContentView(iptv::StoredAuth auth, iptv::ContentTab t
 
     categoriesStatusLabel = new brls::Label();
     categoriesStatusLabel->setFontSize(16);
-    categoriesStatusLabel->setText("Carregando...");
+    categoriesStatusLabel->setText("Loading...");
     categoriesStatusRow->addView(categoriesStatusLabel);
     categoriesBox->addView(categoriesStatusRow);
 
@@ -149,7 +149,7 @@ CatalogContentView::CatalogContentView(iptv::StoredAuth auth, iptv::ContentTab t
 
     this->addView(contentRow);
 
-    setItemsStatus("Selecione uma categoria à esquerda.");
+    setItemsStatus("Select a category on the left.");
     loadCategories();
     updateClock();
 }
@@ -180,7 +180,7 @@ void CatalogContentView::setItemsStatus(const std::string& text, bool loading) {
 }
 
 void CatalogContentView::loadCategories() {
-    categoriesStatusLabel->setText("Carregando...");
+    categoriesStatusLabel->setText("Loading...");
     categoriesStatusLabel->setVisibility(brls::Visibility::VISIBLE);
     categoriesSpinner->setVisibility(brls::Visibility::VISIBLE);
 
@@ -242,17 +242,17 @@ void CatalogContentView::selectCategory(size_t index) {
             if (cat.name == categoryId) {
                 items = cat.channels;
                 itemsRecycler->reloadData();
-                setItemsStatus(items.empty() ? "Nada por aqui ainda." : "");
+                setItemsStatus(items.empty() ? "Nothing here yet." : "");
                 return;
             }
         }
         items.clear();
         itemsRecycler->reloadData();
-        setItemsStatus("Nada por aqui ainda.");
+        setItemsStatus("Nothing here yet.");
         return;
     }
 
-    setItemsStatus("Carregando...", true);
+    setItemsStatus("Loading...", true);
     iptv::Credentials creds = auth.credentials;
     iptv::ContentTab contentTab = tab;
     std::vector<iptv::Category> categoriesCopy = categories;
@@ -267,7 +267,7 @@ void CatalogContentView::selectCategory(size_t index) {
             }
             items = result.items;
             itemsRecycler->reloadData();
-            setItemsStatus(items.empty() ? "Nada por aqui ainda." : "");
+            setItemsStatus(items.empty() ? "Nothing here yet." : "");
         });
     });
 }
@@ -279,7 +279,7 @@ void CatalogContentView::pickSurpriseVod() {
         return;
     }
 
-    setItemsStatus("Sorteando...", true);
+    setItemsStatus("Picking a random movie...", true);
     iptv::Credentials creds = auth.credentials;
     ASYNC_RETAIN
     brls::async([ASYNC_TOKEN, creds, vodIndex]() {
@@ -300,7 +300,7 @@ void CatalogContentView::pickSurpriseVod() {
 void CatalogContentView::applySurprise() {
     std::vector<iptv::CatalogItem>& vodItems = allByTab[static_cast<int>(iptv::ContentTab::Vod)];
     if (vodItems.empty()) {
-        setItemsStatus("Nenhum filme encontrado pra sortear.");
+        setItemsStatus("No movies found to pick from.");
         return;
     }
     setItemsStatus("");
