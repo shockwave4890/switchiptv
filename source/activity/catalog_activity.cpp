@@ -61,58 +61,58 @@ brls::View* CatalogActivity::createContentView() {
     tabFrame = new brls::TabFrame();
 
     if (auth.mode == iptv::AuthMode::M3u) {
-        tabFrame->addTab("Categorias", [authCopy, onSelect]() {
+        tabFrame->addTab("Categories", [authCopy, onSelect]() {
             return new CatalogContentView(authCopy, iptv::ContentTab::Live, onSelect);
         });
     } else {
-        tabFrame->addTab("Ao Vivo", [authCopy, onSelect]() {
+        tabFrame->addTab("Live TV", [authCopy, onSelect]() {
             return new CatalogContentView(authCopy, iptv::ContentTab::Live, onSelect);
         });
-        tabFrame->addTab("Filmes", [authCopy, onSelect]() {
+        tabFrame->addTab("Films", [authCopy, onSelect]() {
             return new CatalogContentView(authCopy, iptv::ContentTab::Vod, onSelect);
         });
-        tabFrame->addTab("Séries", [authCopy, onSelect]() {
+        tabFrame->addTab("TV Series", [authCopy, onSelect]() {
             return new CatalogContentView(authCopy, iptv::ContentTab::Series, onSelect);
         });
     }
 
-    tabFrame->addTab("Favoritos", [onSelect]() {
+    tabFrame->addTab("Favourites", [onSelect]() {
         return new LocalListContentView(
-            iptv::loadFavorites(), onSelect, "Seus itens favoritos aparecem aqui.",
-            [](const iptv::FavoriteItem& item) { iptv::toggleFavorite(item); }, "Desfavoritar", "Favoritos");
+            iptv::loadFavorites(), onSelect, "Your favorite items appear here.",
+            [](const iptv::FavoriteItem& item) { iptv::toggleFavorite(item); }, "Unfavorite", "Favorites");
     });
-    tabFrame->addTab("Histórico", [onSelect]() {
+    tabFrame->addTab("History", [onSelect]() {
         auto history = iptv::loadHistory();
         std::vector<iptv::FavoriteItem> asFavorites(history.begin(), history.end());
         return new LocalListContentView(
-            asFavorites, onSelect, "O que você assistiu aparece aqui.",
-            [](const iptv::FavoriteItem& item) { iptv::removeHistoryItem(item.id); }, "Remover do histórico",
-            "Histórico");
+            asFavorites, onSelect, "What you watched appears here.",
+            [](const iptv::FavoriteItem& item) { iptv::removeHistoryItem(item.id); }, "Remove from history",
+            "History");
     });
 
-    tabFrame->setAboutAction("Sobre", [this]() { showAbout(); });
+    tabFrame->setAboutAction("About", [this]() { showAbout(); });
     tabFrame->setHintsText(
-        "Atalhos:\n"
-        "A - Selecionar\n"
-        "B - Voltar\n"
-        "X - FAV/DESFAV\n"
-        "Y - Deslogar\n"
-        "R - Buscar\n"
-        "+ - Fechar App");
+        "Shortcuts:\n"
+        "A - Select\n"
+        "B - Back\n"
+        "X - FAV/UNFAV\n"
+        "Y - Log Out\n"
+        "R - Search\n"
+        "+ - Exit App");
 
     return tabFrame;
 }
 
 void CatalogActivity::onContentAvailable() {
-    getContentView()->registerAction("Sair", brls::BUTTON_Y, [this](brls::View*) {
+    getContentView()->registerAction("Logout", brls::BUTTON_Y, [this](brls::View*) {
         logout();
         return true;
     });
-    getContentView()->registerAction("Buscar", brls::BUTTON_RB, [this](brls::View*) {
+    getContentView()->registerAction("Search", brls::BUTTON_RB, [this](brls::View*) {
         triggerSearch();
         return true;
     });
-    getContentView()->registerAction("Fechar App", brls::BUTTON_START, [](brls::View*) {
+    getContentView()->registerAction("Exit App", brls::BUTTON_START, [](brls::View*) {
         brls::Application::quit();
         return true;
     });
@@ -153,16 +153,16 @@ void CatalogActivity::showAbout() {
     brls::Label* text = new brls::Label();
     text->setText(
         "IPTV Player " APP_VERSION "\n\n"
-        "Desenvolvido por GomGeek com apoio do Claude (Anthropic).\n\n"
-        "Agradecimentos: Aurelioeb e CostelaBR.");
+        "Developed by GomGeek with assistance from Claude (Anthropic).\n\n"
+        "Credits: Aurelioeb and CostelaBR.");
     text->setFontSize(brls::Application::getStyle()["brls/dialog/fontSize"]);
     text->setHorizontalAlign(brls::HorizontalAlign::CENTER);
     text->setSingleLine(false);
     content->addView(text);
 
     brls::Dialog* dialog = new brls::Dialog(content);
-    dialog->addButton("Verificar atualizações", [this] { checkForUpdates(true); });
-    dialog->addButton("Fechar", [] {});
+    dialog->addButton("Check for updates", [this] { checkForUpdates(true); });
+    dialog->addButton("Close", [] {});
     dialog->open();
 }
 
@@ -175,8 +175,8 @@ void CatalogActivity::checkForUpdates(bool manual) {
 
             if (!result.ok) {
                 if (!manual) return;  // checagem silenciosa: erro de rede não deve incomodar
-                brls::Dialog* dialog = new brls::Dialog("Não foi possível verificar atualizações.\n\n" + result.error);
-                dialog->addButton("Fechar", [] {});
+                brls::Dialog* dialog = new brls::Dialog("Could not check for updates.\n\n" + result.error);
+                dialog->addButton("Close", [] {});
                 dialog->open();
                 return;
             }
@@ -184,8 +184,8 @@ void CatalogActivity::checkForUpdates(bool manual) {
             if (!result.updateAvailable) {
                 if (!manual) return;
                 brls::Dialog* dialog =
-                    new brls::Dialog("Você já está na versão mais recente (" APP_VERSION ").");
-                dialog->addButton("Fechar", [] {});
+                    new brls::Dialog("You are already on the latest version. (" APP_VERSION ").");
+                dialog->addButton("Close", [] {});
                 dialog->open();
                 return;
             }
@@ -197,14 +197,14 @@ void CatalogActivity::checkForUpdates(bool manual) {
 
 void CatalogActivity::promptInstallUpdate(const iptv::UpdateCheckResult& update) {
     brls::Dialog* dialog = new brls::Dialog(
-        "Nova versão disponível: " + update.latestVersion + " (atual: " APP_VERSION ").\n\n"
-        "Baixar e instalar agora? O app precisa ser fechado e reaberto depois.");
+        "New Version Available: " + update.latestVersion + " (current: " APP_VERSION ").\n\n"
+        "Download and install now? The app needs to be closed and reopened later.");
     std::string downloadUrl = update.downloadUrl;
     std::string latestVersion = update.latestVersion;
-    dialog->addButton("Atualizar", [this, downloadUrl, latestVersion] {
+    dialog->addButton("Update", [this, downloadUrl, latestVersion] {
         performUpdateDownload(downloadUrl, latestVersion);
     });
-    dialog->addButton("Agora não", [] {});
+    dialog->addButton("Not now", [] {});
     dialog->open();
 }
 
@@ -224,7 +224,7 @@ void CatalogActivity::performUpdateDownload(const std::string& downloadUrl, cons
     progressBox->setWidth(kContentWidth);
 
     brls::Label* label = new brls::Label();
-    label->setText("Baixando atualização...");
+    label->setText("Downloading update...");
     label->setFontSize(22);
     label->setMarginBottom(20);
     progressBox->addView(label);
@@ -279,8 +279,8 @@ void CatalogActivity::performUpdateDownload(const std::string& downloadUrl, cons
 
                 if (!result.ok) {
                     brls::Dialog* errorDialog =
-                        new brls::Dialog("Falha ao baixar a atualização.\n\n" + result.error);
-                    errorDialog->addButton("Fechar", [] {});
+                        new brls::Dialog("Failed to download the update.\n\n" + result.error);
+                    errorDialog->addButton("Close", [] {});
                     errorDialog->open();
                     return;
                 }
@@ -296,11 +296,11 @@ void CatalogActivity::performUpdateDownload(const std::string& downloadUrl, cons
                 // isso). Forçar o fechamento de verdade aqui evita essa
                 // armadilha.
                 brls::Dialog* doneDialog = new brls::Dialog(
-                    "Versão " + latestVersion +
-                    " baixada!\n\nO app vai fechar agora pra instalar. Abra de novo pelo Homebrew Launcher "
-                    "(não pelo botão HOME — ele só suspende, não conta como reabrir).");
+                    "Version " + latestVersion +
+                    " downloaded!\n\nThe app will close now to finish installing. Reopen it from the Homebrew Launcher "
+                    "(not via the HOME button, which only suspends the app).");
                 doneDialog->setCancelable(false);
-                doneDialog->addButton("Fechar app agora", [] { brls::Application::quit(); });
+                doneDialog->addButton("Close app now", [] { brls::Application::quit(); });
                 doneDialog->open();
             });
         });
