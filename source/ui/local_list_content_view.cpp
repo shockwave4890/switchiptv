@@ -30,7 +30,7 @@ LocalListContentView::LocalListContentView(std::vector<iptv::FavoriteItem> items
     headerBox->setPadding(0, 20, 0, 20);
 
     brls::InputCell* searchCell = new brls::InputCell();
-    searchCell->init("Buscar", "", [this](std::string text) { onSearchChanged(text); }, "Nome do item salvo");
+    searchCell->init("Search", "", [this](std::string text) { onSearchChanged(text); }, "Saved item name");
     searchCell->setGrow(1.0f);
     headerBox->addView(searchCell);
 
@@ -113,7 +113,7 @@ void LocalListContentView::draw(NVGcontext* vg, float x, float y, float width, f
 
 void LocalListContentView::openSearch() {
     brls::Application::getImeManager()->openForText(
-        [this](std::string text) { onSearchChanged(text); }, "Buscar", "Nome do item salvo", 60, searchQuery);
+        [this](std::string text) { onSearchChanged(text); }, "Search", "Saved item name", 60, searchQuery);
 }
 
 void LocalListContentView::updateClock() {
@@ -159,7 +159,7 @@ void LocalListContentView::applySearchFilter() {
     if (allItems.empty()) {
         setStatus(emptyMessage);
     } else if (displayedItems.empty()) {
-        setStatus("Nada encontrado.");
+        setStatus("Nothing found.");
     } else {
         setStatus("");
     }
@@ -230,3 +230,4 @@ void LocalListContentView::ItemsDataSource::didSelectRowAt(brls::RecyclerFrame*,
     }
     owner->onSelect(item, liveItems);
 }
+
