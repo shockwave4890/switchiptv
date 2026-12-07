@@ -4,8 +4,8 @@
 #include "data/auth_repository.hpp"
 
 namespace {
-const std::vector<std::string> kFormModeOptions = {"Automático", "Xtream", "M3U direto"};
-const std::string kSuggestedM3uUrl = "https://iptv-org.github.io/iptv/languages/por.m3u";
+const std::vector<std::string> kFormModeOptions = {"Auto", "Xtream", "Direct M3U"};
+const std::string kSuggestedM3uUrl = "https://iptv-org.github.io/iptv/languages/eng.m3u";
 }
 
 LoginActivity::LoginActivity(std::optional<iptv::StoredAuth> prefill) {
@@ -25,7 +25,7 @@ LoginActivity::LoginActivity(std::optional<iptv::StoredAuth> prefill) {
 
 void LoginActivity::onContentAvailable() {
     formModeCell->init(
-        "Modo de login", kFormModeOptions, formModeIndex, [](int) {},
+        "Login mode", kFormModeOptions, formModeIndex, [](int) {},
         [this](int selected) {
             formModeIndex = selected;
             updateFieldsVisibility();
@@ -33,8 +33,8 @@ void LoginActivity::onContentAvailable() {
     updateFieldsVisibility();
 
     serverUrlCell->init(
-        "URL do servidor", serverUrl, [this](std::string text) { serverUrl = text; }, "http://exemplo.com:8080",
-        "Endereço do servidor Xtream ou link direto da playlist M3U",
+        "Server URL", serverUrl, [this](std::string text) { serverUrl = text; }, "http://example.com:8080",
+        "Xtream server address or direct M3U playlist link",
         // Padrão da InputCell é 32 — curto demais pra URL: servidores Xtream
         // com subdomínio longo já estouram isso, e links M3U diretos (com
         // token/query string) costumam ser bem mais longos ainda. 200 cabe
@@ -43,10 +43,10 @@ void LoginActivity::onContentAvailable() {
         200);
 
     usernameCell->init(
-        "Usuário", username, [this](std::string text) { username = text; }, "usuário");
+        "Username", username, [this](std::string text) { username = text; }, "username");
 
     passwordCell->init(
-        "Senha", password, [this](std::string text) { password = text; }, "senha");
+        "Password", password, [this](std::string text) { password = text; }, "password");
 
     loginButton->registerClickAction([this](brls::View* view) {
         submitLogin();
@@ -60,8 +60,8 @@ void LoginActivity::updateFieldsVisibility() {
     bool isM3uDirect = formModeIndex == 2;
     usernameCell->setVisibility(isM3uDirect ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
     passwordCell->setVisibility(isM3uDirect ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
-    serverUrlCell->setHint(isM3uDirect ? "Link direto da playlist M3U (.m3u/.m3u8)"
-                                        : "Endereço do servidor Xtream ou link direto da playlist M3U");
+    serverUrlCell->setHint(isM3uDirect ? "Direct M3U playlist link (.m3u/.m3u8)"
+                                        : "Xtream server address or direct M3U playlist link");
 
     // Sugestão pronta pra quem só quer testar rápido (lista de canais em
     // português do iptv-org) — só preenche se o campo ainda estiver vazio,
