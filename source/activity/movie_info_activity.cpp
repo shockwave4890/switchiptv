@@ -64,7 +64,7 @@ brls::View* MovieInfoActivity::createContentView() {
 
     brls::Label* hintLabel = new brls::Label();
     hintLabel->setFontSize(16);
-    hintLabel->setText("A: assistir   Y: favoritar   B: voltar");
+    hintLabel->setText("A: Watch   Y: Favorite   B: Back");
     hintLabel->setMarginTop(4);
     hintLabel->setMarginBottom(20);
     infoColumn->addView(hintLabel);
@@ -81,7 +81,7 @@ brls::View* MovieInfoActivity::createContentView() {
 
     statusLabel = new brls::Label();
     statusLabel->setFontSize(18);
-    statusLabel->setText("Carregando informações...");
+    statusLabel->setText("Loading info...");
     statusRow->addView(statusLabel);
     infoColumn->addView(statusRow);
 
@@ -96,15 +96,15 @@ brls::View* MovieInfoActivity::createContentView() {
 }
 
 void MovieInfoActivity::onContentAvailable() {
-    rootBox->registerAction("Assistir", brls::BUTTON_A, [this](brls::View*) {
+    rootBox->registerAction("Watch", brls::BUTTON_A, [this](brls::View*) {
         play();
         return true;
     });
-    rootBox->registerAction("Voltar", brls::BUTTON_B, [this](brls::View*) {
+    rootBox->registerAction("Back", brls::BUTTON_B, [this](brls::View*) {
         brls::Application::popActivity();
         return true;
     });
-    rootBox->registerAction("Favoritar", brls::BUTTON_Y, [this](brls::View*) {
+    rootBox->registerAction("Favorite", brls::BUTTON_Y, [this](brls::View*) {
         iptv::toggleFavorite(iptv::toFavoriteItem(item));
         return true;
     });
@@ -151,7 +151,7 @@ void MovieInfoActivity::loadInfo() {
             bool hasAnything = !info.plot.empty() || !info.director.empty() || !info.cast.empty() ||
                                 !info.genre.empty() || !info.rating.empty();
             if (!hasAnything) {
-                statusLabel->setText("Sem informações adicionais disponíveis.");
+                statusLabel->setText("No additional info available.");
                 return;
             }
             statusLabel->setVisibility(brls::Visibility::GONE);
@@ -166,7 +166,7 @@ void MovieInfoActivity::loadInfo() {
             if (!info.rating.empty()) {
                 brls::Label* ratingLabel = new brls::Label();
                 ratingLabel->setFontSize(16);
-                ratingLabel->setText("Nota: " + info.rating);
+                ratingLabel->setText("Rating: " + info.rating);
                 ratingLabel->setMarginBottom(12);
                 detailsBox->addView(ratingLabel);
             }
@@ -182,7 +182,7 @@ void MovieInfoActivity::loadInfo() {
             if (!info.director.empty()) {
                 brls::Label* directorLabel = new brls::Label();
                 directorLabel->setFontSize(16);
-                directorLabel->setText("Direção: " + info.director);
+                directorLabel->setText("Director: " + info.director);
                 directorLabel->setMarginBottom(4);
                 detailsBox->addView(directorLabel);
             }
@@ -191,7 +191,7 @@ void MovieInfoActivity::loadInfo() {
                 castLabel->setFontSize(16);
                 castLabel->setWidth(brls::Application::contentWidth - 120 - kPosterWidth - 30);
                 castLabel->setIsWrapping(true);
-                castLabel->setText("Elenco: " + info.cast);
+                castLabel->setText("Cast: " + info.cast);
                 detailsBox->addView(castLabel);
             }
         });
