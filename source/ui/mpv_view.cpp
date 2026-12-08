@@ -114,7 +114,7 @@ void MpvView::ensureFramebuffer(int width, int height) {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     if (status != GL_FRAMEBUFFER_COMPLETE) {
-        brls::Logger::error("MpvView: framebuffer incompleta (status 0x{:x})", static_cast<unsigned>(status));
+        brls::Logger::error("MpvView: incomplete framebuffer (status 0x{:x})", static_cast<unsigned>(status));
         destroyFramebuffer();
         return;
     }
