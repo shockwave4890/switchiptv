@@ -61,14 +61,14 @@ void saveRoot(const nlohmann::json& root) {
     if (!file) {
         // stdout/stderr chegam no console do nxlink — sem isso uma falha de
         // escrita no SD passaria batida e o usuário só veria "não salvou".
-        printf("[storage] ERRO: fopen falhou ao salvar %s\n", kDataPath);
+        printf("[storage] ERROR: fopen failed while saving %s\n", kDataPath);
         return;
     }
     std::string dumped = root.dump();
     size_t written = fwrite(dumped.data(), 1, dumped.size(), file);
     fclose(file);
     if (written != dumped.size()) {
-        printf("[storage] ERRO: escrita parcial (%zu de %zu bytes)\n", written, dumped.size());
+        printf("[storage] ERROR: partial write (%zu of %zu bytes)\n", written, dumped.size());
     }
 }
 
