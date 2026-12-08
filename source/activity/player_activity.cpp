@@ -73,8 +73,8 @@ brls::View* PlayerActivity::createContentView() {
 
     hintLabel = new brls::Label();
     hintLabel->setFontSize(16);
-    hintLabel->setText(isLive ? "Cima/Baixo: trocar canal   A: tela cheia   Y: favoritar   B: voltar"
-                               : "A: pausar/tocar   Esquerda/Direita: -/+10s   Y: favoritar   B: voltar");
+    hintLabel->setText(isLive ? "Up/Down: Channel   A: Fullscreen   Y: Favorite   B: Back"
+                               : "A: Play/Pause   Left/Right: -/+10s   Y: Favorite   B: Back");
     headerBox->addView(hintLabel);
 
     rootBox->addView(headerBox);
@@ -116,7 +116,7 @@ brls::View* PlayerActivity::createContentView() {
     mpvView->setOnError([this](const std::string& message) {
         loadingLabel->setVisibility(brls::Visibility::GONE);
         loadingSpinner->setVisibility(brls::Visibility::GONE);
-        errorLabel->setText("Erro na reprodução: " + message);
+        errorLabel->setText("Playback error: " + message);
         errorLabel->setVisibility(brls::Visibility::VISIBLE);
     });
     videoBox->addView(mpvView);
@@ -141,7 +141,7 @@ brls::View* PlayerActivity::createContentView() {
 
     loadingLabel = new brls::Label();
     loadingLabel->setFontSize(20);
-    loadingLabel->setText("Carregando...");
+    loadingLabel->setText("Loading...");
     loadingLabel->setHorizontalAlign(brls::HorizontalAlign::CENTER);
     loadingBox->addView(loadingLabel);
 
@@ -268,7 +268,7 @@ brls::View* PlayerActivity::createContentView() {
 
     epgStatusLabel = new brls::Label();
     epgStatusLabel->setFontSize(18);
-    epgStatusLabel->setText("Carregando programação...");
+    epgStatusLabel->setText("Loading EPG...");
     epgStatusRow->addView(epgStatusLabel);
     epgBox->addView(epgStatusRow);
 
@@ -284,17 +284,17 @@ brls::View* PlayerActivity::createContentView() {
 void PlayerActivity::onContentAvailable() {
     applyLayout();
 
-    rootBox->registerAction("Trocar canal", brls::BUTTON_UP, [this](brls::View*) {
+    rootBox->registerAction("Change channel", brls::BUTTON_UP, [this](brls::View*) {
         if (!isLive) return false;
         changeChannel(-1);
         return true;
     });
-    rootBox->registerAction("Trocar canal", brls::BUTTON_DOWN, [this](brls::View*) {
+    rootBox->registerAction("Change channel", brls::BUTTON_DOWN, [this](brls::View*) {
         if (!isLive) return false;
         changeChannel(1);
         return true;
     });
-    rootBox->registerAction("Tela cheia/Pausar", brls::BUTTON_A, [this](brls::View*) {
+    rootBox->registerAction("Fullscreen/Pause", brls::BUTTON_A, [this](brls::View*) {
         // Ao vivo já começa janela pequena (A entra em tela cheia); filme/
         // episódio já começa em tela cheia (A não tinha função nenhuma até
         // agora), então reaproveita o botão pra pausar/tocar.
@@ -305,21 +305,21 @@ void PlayerActivity::onContentAvailable() {
         }
         return true;
     });
-    rootBox->registerAction("Retroceder", brls::BUTTON_LEFT, [this](brls::View*) {
+    rootBox->registerAction("Rewind", brls::BUTTON_LEFT, [this](brls::View*) {
         if (isLive) return false;
         seekBy(-10);
         return true;
     });
-    rootBox->registerAction("Avançar", brls::BUTTON_RIGHT, [this](brls::View*) {
+    rootBox->registerAction("Fast forward", brls::BUTTON_RIGHT, [this](brls::View*) {
         if (isLive) return false;
         seekBy(10);
         return true;
     });
-    rootBox->registerAction("Voltar", brls::BUTTON_B, [this](brls::View*) {
+    rootBox->registerAction("Back", brls::BUTTON_B, [this](brls::View*) {
         handleBack();
         return true;
     });
-    rootBox->registerAction("Favoritar", brls::BUTTON_Y, [this](brls::View*) {
+    rootBox->registerAction("Favorite", brls::BUTTON_Y, [this](brls::View*) {
         iptv::toggleFavorite(iptv::toFavoriteItem(item));
         return true;
     });
@@ -358,12 +358,12 @@ void PlayerActivity::promptResumeIfNeeded() {
     // "atrás". Adiar um tick garante que o player já esteja na pilha antes.
     brls::delay(1, [this, aliveFlag, resumeSeconds]() {
         if (!*aliveFlag) return;
-        brls::Dialog* dialog = new brls::Dialog("Você já assistiu parte disso. Deseja continuar de onde parou?");
-        dialog->addButton("Continuar de onde parou", [this, aliveFlag, resumeSeconds]() {
+        brls::Dialog* dialog = new brls::Dialog("You've already watched part of this. Resume from where you left off?");
+        dialog->addButton("Resume", [this, aliveFlag, resumeSeconds]() {
             if (!*aliveFlag) return;
             playCurrentItem(resumeSeconds);
         });
-        dialog->addButton("Do início", [this, aliveFlag]() {
+        dialog->addButton("From start", [this, aliveFlag]() {
             if (!*aliveFlag) return;
             playCurrentItem(0);
         });
@@ -397,12 +397,12 @@ void PlayerActivity::playCurrentItem(double startSeconds) {
 
 void PlayerActivity::loadEpg() {
     if (item.streamId == 0 || auth.mode != iptv::AuthMode::Xtream) {
-        epgStatusLabel->setText("Sem informações de programação disponíveis.");
+        epgStatusLabel->setText("No EPG info available.");
         epgSpinner->setVisibility(brls::Visibility::GONE);
         return;
     }
 
-    epgStatusLabel->setText("Carregando programação...");
+    epgStatusLabel->setText("Loading EPG...");
     epgSpinner->setVisibility(brls::Visibility::VISIBLE);
     epgListBox->clearViews();
 
@@ -414,7 +414,7 @@ void PlayerActivity::loadEpg() {
         brls::sync([this, aliveFlag, result]() {
             if (!*aliveFlag) return;
             if (!result.ok) {
-                epgStatusLabel->setText("Sem informações de programação disponíveis.");
+                epgStatusLabel->setText("No EPG info available.");
                 epgSpinner->setVisibility(brls::Visibility::GONE);
                 return;
             }
@@ -429,10 +429,10 @@ void PlayerActivity::populateEpgList() {
     epgListBox->clearViews();
 
     if (epg.empty()) {
-        epgStatusLabel->setText("Sem informações de programação disponíveis.");
+        epgStatusLabel->setText("No EPG info available.");
         return;
     }
-    epgStatusLabel->setText("Programação");
+    epgStatusLabel->setText("Schedule");
 
     for (const auto& listing : epg) {
         brls::Box* row = new brls::Box();
