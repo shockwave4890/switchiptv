@@ -99,7 +99,7 @@ LoginResult xtreamLogin(const Credentials& creds) {
     LoginResult result;
     HttpResponse response = httpGet(buildApiUrl(creds));
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Servidor Xtream não respondeu";
+        result.error = !response.error.empty() ? response.error : "Xtream server did not respond";
         return result;
     }
 
@@ -107,13 +107,13 @@ LoginResult xtreamLogin(const Credentials& creds) {
     try {
         data = nlohmann::json::parse(response.body);
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do servidor Xtream";
+        result.error = "Invalid response from Xtream server";
         return result;
     }
 
     auto userInfo = data.find("user_info");
     if (userInfo == data.end()) {
-        result.error = "Login Xtream inválido";
+        result.error = "Invalid Xtream login";
         return result;
     }
 
@@ -131,7 +131,7 @@ LoginResult xtreamLogin(const Credentials& creds) {
     }
 
     if (auth != 1) {
-        result.error = "Login Xtream inválido";
+        result.error = "Invalid Xtream login";
         return result;
     }
 
@@ -147,7 +147,7 @@ EpgResult getShortEpg(const Credentials& creds, long streamId, int limit) {
     };
     HttpResponse response = httpGet(buildApiUrl(creds, "get_short_epg", extra));
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Erro ao carregar programação";
+        result.error = !response.error.empty() ? response.error : "Error loading EPG";
         return result;
     }
 
@@ -178,7 +178,7 @@ EpgResult getShortEpg(const Credentials& creds, long streamId, int limit) {
         }
         result.ok = true;
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do servidor";
+        result.error = "Invalid server response";
     }
     return result;
 }
@@ -187,11 +187,11 @@ LoginResult verifyM3uUrl(const std::string& m3uUrl) {
     LoginResult result;
     HttpResponse response = httpGet(m3uUrl);
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Servidor M3U não respondeu";
+        result.error = !response.error.empty() ? response.error : "M3U server did not respond";
         return result;
     }
     if (response.body.find("#EXTM3U") == std::string::npos && response.body.find("#EXTINF") == std::string::npos) {
-        result.error = "O conteúdo retornado não parece ser uma playlist M3U válida";
+        result.error = "The returned content does not appear to be a valid M3U playlist";
         return result;
     }
     result.ok = true;
@@ -203,7 +203,7 @@ VodInfoResult getVodInfo(const Credentials& creds, long vodId) {
     std::vector<std::pair<std::string, std::string>> extra = {{"vod_id", std::to_string(vodId)}};
     HttpResponse response = httpGet(buildApiUrl(creds, "get_vod_info", extra));
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Erro ao carregar informações do filme";
+        result.error = !response.error.empty() ? response.error : "Error loading movie info";
         return result;
     }
 
@@ -222,7 +222,7 @@ VodInfoResult getVodInfo(const Credentials& creds, long vodId) {
         result.info.rating = jsonFieldToString(*infoField, "rating");
         result.ok = true;
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do servidor";
+        result.error = "Invalid server response";
     }
     return result;
 }
@@ -232,7 +232,7 @@ SeriesInfoResult getSeriesInfo(const Credentials& creds, long seriesId) {
     std::vector<std::pair<std::string, std::string>> extra = {{"series_id", std::to_string(seriesId)}};
     HttpResponse response = httpGet(buildApiUrl(creds, "get_series_info", extra));
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Erro ao carregar episódios";
+        result.error = !response.error.empty() ? response.error : "Error loading episodes";
         return result;
     }
 
@@ -276,7 +276,7 @@ SeriesInfoResult getSeriesInfo(const Credentials& creds, long seriesId) {
         }
         result.ok = true;
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do servidor";
+        result.error = "Invalid server response";
     }
     return result;
 }
