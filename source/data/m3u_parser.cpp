@@ -50,13 +50,13 @@ std::vector<M3uCategory> parseM3u(const std::string& text) {
         if (trimmed.rfind("#EXTINF", 0) == 0) {
             pending.logo = getAttr(trimmed, "tvg-logo");
             pending.group = stripEmoji(getAttr(trimmed, "group-title"));
-            if (pending.group.empty()) pending.group = "Sem categoria";
+            if (pending.group.empty()) pending.group = "Uncategorized";
             // O nome do canal é tudo depois da primeira vírgula (os atributos
             // são separados por espaço, não vírgula, então normalmente há só
             // uma na linha) — igual `m3uParser.ts`.
             size_t commaPos = trimmed.find(',');
-            pending.name = commaPos != std::string::npos ? stripEmoji(trim(trimmed.substr(commaPos + 1))) : "Sem nome";
-            if (pending.name.empty()) pending.name = "Sem nome";
+            pending.name = commaPos != std::string::npos ? stripEmoji(trim(trimmed.substr(commaPos + 1))) : "Untitled";
+            if (pending.name.empty()) pending.name = "Untitled";
             hasPending = true;
             continue;
         }
