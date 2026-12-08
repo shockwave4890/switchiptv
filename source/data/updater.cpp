@@ -64,7 +64,7 @@ UpdateCheckResult checkForUpdate() {
 
     HttpResponse response = httpGetWithTimeout(kLatestReleaseUrl, 10L);
     if (!response.ok) {
-        result.error = response.error.empty() ? "Falha ao consultar atualizações" : response.error;
+        result.error = response.error.empty() ? "Failed to check for updates" : response.error;
         return result;
     }
 
@@ -72,13 +72,13 @@ UpdateCheckResult checkForUpdate() {
     try {
         data = nlohmann::json::parse(response.body);
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do GitHub";
+        result.error = "Invalid response from GitHub";
         return result;
     }
 
     std::string tagName = data.value("tag_name", "");
     if (tagName.empty()) {
-        result.error = "Release sem versão";
+        result.error = "Release has no version tag";
         return result;
     }
 
@@ -94,7 +94,7 @@ UpdateCheckResult checkForUpdate() {
         }
     }
     if (downloadUrl.empty()) {
-        result.error = "Release sem arquivo .nro";
+        result.error = "Release has no .nro file";
         return result;
     }
 
@@ -110,7 +110,7 @@ UpdateInstallResult downloadAndInstall(const std::string& downloadUrl,
     UpdateInstallResult result;
 
     if (g_executablePath.empty()) {
-        result.error = "Não foi possível localizar o arquivo instalado";
+        result.error = "Could not locate the installed binary";
         return result;
     }
 
@@ -118,7 +118,7 @@ UpdateInstallResult downloadAndInstall(const std::string& downloadUrl,
     std::string downloadError;
     if (!httpDownloadToFile(downloadUrl, tempPath, downloadError, std::move(onProgress))) {
         remove(tempPath.c_str());
-        result.error = downloadError.empty() ? "Falha ao baixar a atualização" : downloadError;
+        result.error = downloadError.empty() ? "Failed to download the update" : downloadError;
         return result;
     }
 
@@ -136,12 +136,12 @@ UpdateInstallResult downloadAndInstall(const std::string& downloadUrl,
     FILE* marker = fopen(kPendingUpdateMarkerPath, "wb");
     if (!marker) {
         remove(tempPath.c_str());
-        result.error = "Não foi possível preparar a instalação";
+        result.error = "Could not prepare the installation";
         return result;
     }
     fwrite(g_executablePath.data(), 1, g_executablePath.size(), marker);
     fclose(marker);
-    printf("[updater] marcador gravado: alvo=%s update=%s\n", g_executablePath.c_str(), tempPath.c_str());
+    printf("[updater] marker written: target=%s update=%s\n", g_executablePath.c_str(), tempPath.c_str());
 
     result.ok = true;
     return result;
@@ -157,7 +157,7 @@ UpdateInstallResult downloadAndInstall(const std::string& downloadUrl,
 extern "C" void iptv_apply_pending_update() {
     FILE* marker = fopen(iptv::kPendingUpdateMarkerPath, "rb");
     if (!marker) {
-        printf("[updater] sem atualização pendente\n");
+        printf("[updater] no pending update\n");
         return;
     }
 
@@ -169,7 +169,7 @@ extern "C" void iptv_apply_pending_update() {
         targetPath[--n] = '\0';
     }
 
-    printf("[updater] atualização pendente encontrada, alvo=%s\n", targetPath);
+    printf("[updater] pending update found, target=%s\n", targetPath);
 
     if (n > 0) {
         std::string target(targetPath);
@@ -181,7 +181,7 @@ extern "C" void iptv_apply_pending_update() {
             int renameResult = rename(updateFile.c_str(), target.c_str());
             printf("[updater] remove=%d rename=%d\n", removeResult, renameResult);
         } else {
-            printf("[updater] ERRO: arquivo baixado não encontrado em %s\n", updateFile.c_str());
+            printf("[updater] ERROR: downloaded file not found at %s\n", updateFile.c_str());
         }
     }
 
