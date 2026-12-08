@@ -24,7 +24,7 @@ LoginOutcome performLogin(const LoginInput& input) {
     if (input.formMode == LoginFormMode::M3uDirect) {
         LoginResult result = verifyM3uUrl(credentials.serverUrl);
         if (!result.ok) {
-            outcome.error = !result.error.empty() ? result.error : "Falha ao carregar playlist M3U";
+            outcome.error = !result.error.empty() ? result.error : "Failed to load M3U playlist";
             return outcome;
         }
         outcome.auth.mode = AuthMode::M3u;
@@ -45,7 +45,7 @@ LoginOutcome performLogin(const LoginInput& input) {
             return outcome;
         }
         if (input.formMode == LoginFormMode::Xtream) {
-            outcome.error = !result.error.empty() ? result.error : "Falha no login Xtream";
+            outcome.error = !result.error.empty() ? result.error : "Xtream login failed";
             return outcome;
         }
         // formMode == Auto: cai para a tentativa via M3U abaixo.
@@ -54,7 +54,7 @@ LoginOutcome performLogin(const LoginInput& input) {
     std::string m3uUrl = buildM3uUrl(credentials);
     LoginResult result = verifyM3uUrl(m3uUrl);
     if (!result.ok) {
-        outcome.error = "Não foi possível autenticar: nem a API Xtream nem a playlist M3U responderam. Verifique URL, usuário e senha.";
+        outcome.error = "Could not authenticate: neither the Xtream API nor the M3U playlist responded. Check the URL, username, and password.";
         return outcome;
     }
 
