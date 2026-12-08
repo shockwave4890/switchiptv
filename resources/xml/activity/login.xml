@@ -59,7 +59,7 @@
                     width="200"
                     height="auto"
                     style="primary"
-                    text="Entrar" />
+                    text="Sign In" />
 
             </brls:Box>
 
