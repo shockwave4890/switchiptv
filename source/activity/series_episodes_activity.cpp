@@ -30,7 +30,7 @@ brls::View* SeriesEpisodesActivity::createContentView() {
 
     brls::Label* hintLabel = new brls::Label();
     hintLabel->setFontSize(16);
-    hintLabel->setText("A: assistir episódio   Y: favoritar série   B: voltar");
+    hintLabel->setText("A: Play episode   Y: Favorite series   B: Back");
     hintLabel->setMarginLeft(20);
     titleRow->addView(hintLabel);
 
@@ -48,7 +48,7 @@ brls::View* SeriesEpisodesActivity::createContentView() {
 
     statusLabel = new brls::Label();
     statusLabel->setFontSize(18);
-    statusLabel->setText("Carregando episódios...");
+    statusLabel->setText("Loading episodes...");
     statusRow->addView(statusLabel);
     rootBox->addView(statusRow);
 
@@ -64,11 +64,11 @@ brls::View* SeriesEpisodesActivity::createContentView() {
 }
 
 void SeriesEpisodesActivity::onContentAvailable() {
-    episodesRecycler->registerAction("Voltar", brls::BUTTON_B, [](brls::View*) {
+    episodesRecycler->registerAction("Back", brls::BUTTON_B, [](brls::View*) {
         brls::Application::popActivity();
         return true;
     });
-    episodesRecycler->registerAction("Favoritar série", brls::BUTTON_Y, [this](brls::View*) {
+    episodesRecycler->registerAction("Favorite series", brls::BUTTON_Y, [this](brls::View*) {
         iptv::toggleFavorite(iptv::toFavoriteItem(series));
         return true;
     });
@@ -77,7 +77,7 @@ void SeriesEpisodesActivity::onContentAvailable() {
 
 void SeriesEpisodesActivity::loadEpisodes() {
     if (series.streamId == 0 || auth.mode != iptv::AuthMode::Xtream) {
-        statusLabel->setText("Sem episódios disponíveis.");
+        statusLabel->setText("No episodes available.");
         statusSpinner->setVisibility(brls::Visibility::GONE);
         return;
     }
@@ -97,7 +97,7 @@ void SeriesEpisodesActivity::loadEpisodes() {
             }
             info = result.info;
             if (info.episodesBySeason.empty()) {
-                statusLabel->setText("Nenhum episódio encontrado.");
+                statusLabel->setText("No episodes found.");
                 return;
             }
             statusLabel->setVisibility(brls::Visibility::GONE);
@@ -140,7 +140,7 @@ int SeriesEpisodesActivity::EpisodesDataSource::numberOfRows(brls::RecyclerFrame
 
 std::string SeriesEpisodesActivity::EpisodesDataSource::titleForHeader(brls::RecyclerFrame*, int section) {
     if (section < 0 || static_cast<size_t>(section) >= owner->info.episodesBySeason.size()) return "";
-    return "Temporada " + owner->info.episodesBySeason[section].first;
+    return "Season " + owner->info.episodesBySeason[section].first;
 }
 
 float SeriesEpisodesActivity::EpisodesDataSource::heightForHeader(brls::RecyclerFrame*, int) {
@@ -155,7 +155,7 @@ brls::RecyclerCell* SeriesEpisodesActivity::EpisodesDataSource::cellForRow(brls:
     // Mesmo id que `playEpisode()` grava no histórico — se existe progresso
     // salvo, o episódio já foi assistido (ao menos iniciado) antes.
     if (iptv::getProgress("series-ep-" + ep.id).has_value()) {
-        title += "  (Assistido)";
+        title += "  (Watched)";
     }
     cell->title->setText(title);
     return cell;
