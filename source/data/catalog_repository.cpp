@@ -66,14 +66,14 @@ CategoriesResult fetchCategories(const Credentials& creds, ContentTab tab) {
     CategoriesResult result;
     HttpResponse response = httpGet(buildApiUrl(creds, actionForCategories(tab)));
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Erro ao carregar categorias";
+        result.error = !response.error.empty() ? response.error : "Error loading categories";
         return result;
     }
 
     try {
         nlohmann::json data = nlohmann::json::parse(response.body);
         if (!data.is_array()) {
-            result.error = "Resposta inválida do servidor";
+            result.error = "Invalid server response";
             return result;
         }
         for (const auto& entry : data) {
@@ -84,7 +84,7 @@ CategoriesResult fetchCategories(const Credentials& creds, ContentTab tab) {
         }
         result.ok = true;
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do servidor";
+        result.error = "Invalid server response";
     }
     return result;
 }
@@ -97,14 +97,14 @@ ItemsResult fetchItems(const Credentials& creds, ContentTab tab, const std::stri
 
     HttpResponse response = httpGet(buildApiUrl(creds, actionForItems(tab), extra));
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Erro ao carregar conteúdo";
+        result.error = !response.error.empty() ? response.error : "Error loading content";
         return result;
     }
 
     try {
         nlohmann::json data = nlohmann::json::parse(response.body);
         if (!data.is_array()) {
-            result.error = "Resposta inválida do servidor";
+            result.error = "Invalid server response";
             return result;
         }
         for (const auto& entry : data) {
@@ -113,7 +113,7 @@ ItemsResult fetchItems(const Credentials& creds, ContentTab tab, const std::stri
             item.categoryId = entryCategoryId;
             item.categoryName = categoryNameFor(categories, entryCategoryId);
             item.name = stripEmoji(jsonToString(entry.value("name", nlohmann::json(""))));
-            if (item.name.empty()) item.name = "Sem nome";
+            if (item.name.empty()) item.name = "Untitled";
 
             if (tab == ContentTab::Live) {
                 item.kind = ContentKind::Live;
@@ -140,7 +140,7 @@ ItemsResult fetchItems(const Credentials& creds, ContentTab tab, const std::stri
         }
         result.ok = true;
     } catch (const nlohmann::json::exception&) {
-        result.error = "Resposta inválida do servidor";
+        result.error = "Invalid server response";
     }
     return result;
 }
@@ -149,7 +149,7 @@ M3uCatalogResult fetchM3uCatalog(const std::string& m3uUrl) {
     M3uCatalogResult result;
     HttpResponse response = httpGet(m3uUrl);
     if (!response.ok) {
-        result.error = !response.error.empty() ? response.error : "Erro ao carregar playlist M3U";
+        result.error = !response.error.empty() ? response.error : "Error loading M3U playlist";
         return result;
     }
     result.categories = parseM3u(response.body);
