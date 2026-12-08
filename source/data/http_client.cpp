@@ -25,7 +25,7 @@ HttpResponse httpGetWithTimeout(const std::string& url, long timeoutSeconds) {
     HttpResponse response;
     CURL* curl = curl_easy_init();
     if (!curl) {
-        response.error = "Falha ao iniciar libcurl";
+        response.error = "Failed to initialize libcurl";
         return response;
     }
 
@@ -62,7 +62,7 @@ HttpResponse httpPostJson(const std::string& url, const std::string& jsonBody) {
     HttpResponse response;
     CURL* curl = curl_easy_init();
     if (!curl) {
-        response.error = "Falha ao iniciar libcurl";
+        response.error = "Failed to initialize libcurl";
         return response;
     }
 
@@ -108,14 +108,14 @@ bool httpDownloadToFile(const std::string& url, const std::string& destPath, std
                          std::function<void(double, double)> onProgress) {
     FILE* file = fopen(destPath.c_str(), "wb");
     if (!file) {
-        error = "Não foi possível criar o arquivo temporário";
+        error = "Could not create temporary file";
         return false;
     }
 
     CURL* curl = curl_easy_init();
     if (!curl) {
         fclose(file);
-        error = "Falha ao iniciar libcurl";
+        error = "Failed to initialize libcurl";
         return false;
     }
 
@@ -146,7 +146,7 @@ bool httpDownloadToFile(const std::string& url, const std::string& destPath, std
         return false;
     }
     if (code < 200 || code >= 300) {
-        error = "Servidor respondeu " + std::to_string(code);
+        error = "Server responded " + std::to_string(code);
         return false;
     }
     return true;
