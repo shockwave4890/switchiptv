@@ -10,8 +10,8 @@
 SearchActivity::SearchActivity(iptv::StoredAuth auth,
                                 std::function<void(iptv::CatalogItem, std::vector<iptv::CatalogItem>)> onSelect)
     : auth(std::move(auth)), isM3u(this->auth.mode == iptv::AuthMode::M3u), onSelect(std::move(onSelect)) {
-    sectionLabels = isM3u ? std::vector<std::string>{"Resultados"}
-                          : std::vector<std::string>{"Ao Vivo", "Filmes", "Séries"};
+    sectionLabels = isM3u ? std::vector<std::string>{"Results"}
+                          : std::vector<std::string>{"Live TV", "Movies", "TV Series"};
     allByTab.resize(sectionLabels.size());
     allByTabLoaded.assign(sectionLabels.size(), false);
     filteredByTab.resize(sectionLabels.size());
@@ -28,13 +28,13 @@ brls::View* SearchActivity::createContentView() {
 
     brls::Label* titleLabel = new brls::Label();
     titleLabel->setFontSize(28);
-    titleLabel->setText("Busca");
+    titleLabel->setText("Search");
     titleLabel->setMarginBottom(16);
     rootBox->addView(titleLabel);
 
     statusLabel = new brls::Label();
     statusLabel->setFontSize(18);
-    statusLabel->setText("Digite um termo para buscar...");
+    statusLabel->setText("Enter a search term...");
     statusLabel->setMarginBottom(10);
     rootBox->addView(statusLabel);
 
@@ -50,7 +50,7 @@ brls::View* SearchActivity::createContentView() {
 }
 
 void SearchActivity::onContentAvailable() {
-    getContentView()->registerAction("Voltar", brls::BUTTON_B, [this](brls::View*) {
+    getContentView()->registerAction("Back", brls::BUTTON_B, [this](brls::View*) {
         brls::Application::popActivity();
         return true;
     });
@@ -61,7 +61,7 @@ void SearchActivity::onContentAvailable() {
             if (!*aliveFlag) return;
             runSearch(text);
         },
-        "Busca", isM3u ? "Nome do canal" : "Nome do item", 60, "");
+        "Search", isM3u ? "Channel name" : "Item name", 60, "");
 
     if (!confirmed) {
         // `popActivity()` mexe na pilha de Activities — ainda estamos dentro
@@ -81,10 +81,10 @@ void SearchActivity::onContentAvailable() {
 void SearchActivity::runSearch(const std::string& text) {
     query = text;
     if (query.empty()) {
-        statusLabel->setText("Digite um termo para buscar...");
+        statusLabel->setText("Enter a search term...");
         return;
     }
-    statusLabel->setText("Buscando...");
+    statusLabel->setText("Searching...");
     loadThenFilter();
 }
 
@@ -158,7 +158,7 @@ void SearchActivity::applyFilter() {
     }
 
     resultsRecycler->reloadData();
-    statusLabel->setText(totalResults == 0 ? "Nenhum resultado encontrado." : "");
+    statusLabel->setText(totalResults == 0 ? "No results found." : "");
 }
 
 // ResultsDataSource
