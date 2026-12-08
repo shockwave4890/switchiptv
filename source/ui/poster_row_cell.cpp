@@ -244,7 +244,7 @@ void PosterRowCell::setItems(const std::vector<iptv::CatalogItem>& itemsInRow,
 
         iptv::CatalogItem itemCopy = item;
         brls::Label* favoriteLabel = slot.favoriteLabel;
-        slot.box->registerAction("Favoritar", brls::BUTTON_X, [itemCopy, favoriteLabel](brls::View*) {
+        slot.box->registerAction("Favorite", brls::BUTTON_X, [itemCopy, favoriteLabel](brls::View*) {
             iptv::toggleFavorite(iptv::toFavoriteItem(itemCopy));
             favoriteLabel->setVisibility(iptv::isFavorite(itemCopy.id) ? brls::Visibility::VISIBLE
                                                                         : brls::Visibility::GONE);
